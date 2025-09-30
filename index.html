@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>❤️</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: 
+        linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)),
+        url('https://images.unsplash.com/photo-1518568814500-bf0f8d125f46?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80') 
+        center/cover no-repeat fixed;
+      color: white;
+      overflow: hidden;
+    }
+
+    .container {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      max-width: 500px;
+      width: 90%;
+      transition: transform 0.5s ease, opacity 0.5s ease;
+      position: absolute;
+      z-index: 10;
+    }
+
+    .container.hidden {
+      opacity: 0;
+      transform: translateX(100px);
+      pointer-events: none;
+    }
+
+    .container.active {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    h1 {
+      font-size: 2.5em;
+      margin-bottom: 30px;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    p {
+      font-size: 1.2em;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    button {
+      font-size: 1.5em;
+      padding: 15px 30px;
+      margin: 10px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .yes {
+      background: #4caf50;
+      color: white;
+    }
+
+    .yes:hover {
+      background: #45a049;
+      transform: translateY(-3px);
+    }
+
+    .no {
+      background: #f44336;
+      color: white;
+    }
+
+    .no:hover {
+      background: #da190b;
+      transform: translateY(-3px);
+    }
+
+    #response {
+      margin-top: 40px;
+      font-size: 1.5em;
+      font-weight: bold;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    .progress-bar {
+      width: 80%;
+      height: 8px;
+      background: rgba(202, 34, 34, 0.2);
+      border-radius: 4px;
+      margin: 20px auto;
+      overflow: hidden;
+    }
+
+    .progress {
+      height: 100%;
+      background: #fcfcfc;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    /* Celebration elements */
+    .celebration {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    .heart {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: #ff4081;
+      transform: rotate(45deg);
+      animation: floatUp 8s linear forwards;
+    }
+
+    .heart:before, .heart:after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: #ff4081;
+      border-radius: 50%;
+    }
+
+    .heart:before {
+      top: -10px;
+      left: 0;
+    }
+
+    .heart:after {
+      top: 0;
+      left: -10px;
+    }
+
+    .message {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 3em;
+      font-weight: bold;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+      opacity: 0;
+      z-index: 200;
+      animation: fadeInOut 3s ease-in-out;
+    }
+
+    .firework {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      box-shadow: 0 0 10px 2px;
+      animation: explode 1.5s ease-out forwards;
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: rgba(76, 175, 80, 0.9);
+      color: white;
+      padding: 15px 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      z-index: 1000;
+      transform: translateX(300px);
+      transition: transform 0.3s ease;
+    }
+
+    .notification.show {
+      transform: translateX(0);
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(100vh) rotate(45deg) scale(0.5);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-100px) rotate(45deg) scale(1);
+        opacity: 0;
+      }
+    }
+
+    @keyframes fadeInOut {
+      0%, 100% { opacity: 0; }
+      50% { opacity: 1; }
+    }
+
+    @keyframes explode {
+      0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--tx), var(--ty)) scale(0);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container active" id="step1">
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+    <h1>HELLLOOOOO</h1>
+    <p>I have something important to ask you...</p>
+    <button class="yes" onclick="nextStep(1)">Next</button>
+  </div>
+
+  <div class="container hidden" id="step2">
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+    <h1>ANOOOOO</h1>
+    <p>We have up and downsss, but ya knowww</p>
+    <button class="yes" onclick="nextStep(2)">Next</button>
+  </div>
+
+  <div class="container hidden" id="step3">
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+    <h1>IMMM ANOOOO</h1>
+    <p></p>
+    <button class="yes" onclick="nextStep(3)">Next</button>
+  </div>
+
+  <div class="container hidden" id="step4">
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+    <h1>THE QUESTIONN I HAVE ISSS</h1>
+    <p></p>
+    <button class="yes" onclick="nextStep(4)">Next</button>
+  </div>
+
+  <div class="container hidden" id="step5">
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+    <h1>Can I Court You?😬</h1>
+    <p></p>
+    <button class="yes" onclick="reply('Yes 😍', 'YES')">Yes</button>
+    <button class="no" onclick="reply('No 😢', 'NO')">No</button>
+    <div id="response"></div>
+  </div>
+
+  <div class="celebration" id="celebration"></div>
+  <div class="notification" id="notification">Response recorded! 💌</div>
+
+  <script>
+    // =============================================
+    // CONFIGURATION - UPDATE THIS WITH YOUR FORMSPREE ID
+    // =============================================
+    const FORMSPREE_ENDPOINT = 'https://formspree.io/f/movkdrek';
+    // Get your Formspree ID from https://formspree.io/ after creating a form
+    // =============================================
+
+    let currentStep = 1;
+    const totalSteps = 5;
+
+    function nextStep(step) {
+      document.getElementById(`step${step}`).classList.remove('active');
+      document.getElementById(`step${step}`).classList.add('hidden');
+      
+      currentStep = step + 1;
+      document.getElementById(`step${currentStep}`).classList.remove('hidden');
+      document.getElementById(`step${currentStep}`).classList.add('active');
+      
+      const progressPercentage = (currentStep / totalSteps) * 100;
+      document.querySelectorAll('.progress').forEach(bar => {
+        bar.style.width = `${progressPercentage}%`;
+      });
+    }
+
+    function reply(answer, responseType) {
+      document.getElementById("response").textContent = answer;
+      
+      // Track the response using Formspree
+      trackResponse(responseType, answer);
+      
+      if (answer === 'Yes 😍') {
+        document.getElementById("response").style.color = "#4caf50";
+        startExtendedCelebration();
+      } else {
+        document.getElementById("response").style.color = "#f44336";
+        showNotification("Response recorded");
+      }
+    }
+
+    function trackResponse(responseType, answerText) {
+      const timestamp = new Date().toISOString();
+      const userInfo = {
+        userAgent: navigator.userAgent,
+        language: navigator.language,
+        platform: navigator.platform,
+        screen: `${screen.width}x${screen.height}`,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+      };
+
+      // Submit to Formspree
+      submitToFormspree(responseType, answerText, timestamp, userInfo);
+      
+      // Also log to console for debugging
+      console.log('💌 Response Recorded:', {
+        answer: responseType,
+        answerText: answerText,
+        timestamp: timestamp,
+        userInfo: userInfo
+      });
+    }
+
+    function submitToFormspree(response, answerText, timestamp, userInfo) {
+      // Show loading notification
+      showNotification("Saving your response...");
+      
+      fetch(FORMSPREE_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          response: response,
+          answerText: answerText,
+          timestamp: timestamp,
+          page: 'Can I Court You Page',
+          userAgent: userInfo.userAgent,
+          language: userInfo.language,
+          platform: userInfo.platform,
+          screen: userInfo.screen,
+          timezone: userInfo.timezone,
+          url: window.location.href
+        })
+      })
+      .then(response => {
+        if (response.ok) {
+          showNotification("Response saved! 💌");
+          console.log('✅ Response successfully sent to Formspree');
+        } else {
+          showNotification("Response saved locally 📝");
+          console.log('⚠️ Response saved locally (Formspree error)');
+        }
+      })
+      .catch(error => {
+        showNotification("Response saved locally 📝");
+        console.log('❌ Error sending to Formspree, saved locally:', error);
+        // You could add localStorage fallback here
+        saveResponseLocally(response, answerText, timestamp);
+      });
+    }
+
+    function saveResponseLocally(response, answerText, timestamp) {
+      // Fallback: Save to localStorage
+      const responses = JSON.parse(localStorage.getItem('courtResponses') || '[]');
+      responses.push({
+        response: response,
+        answerText: answerText,
+        timestamp: timestamp,
+        savedLocally: true
+      });
+      localStorage.setItem('courtResponses', JSON.stringify(responses));
+    }
+
+    function showNotification(message) {
+      const notification = document.getElementById('notification');
+      notification.textContent = message;
+      notification.classList.add('show');
+      
+      setTimeout(() => {
+        notification.classList.remove('show');
+      }, 3000);
+    }
+
+    // Celebration functions
+    function startExtendedCelebration() {
+      const celebration = document.getElementById('celebration');
+      
+      // Phase 1: Initial confetti burst
+      createConfettiBurst(300);
+      
+      // Phase 2: Continuous hearts
+      const heartInterval = setInterval(() => {
+        createHearts(5);
+      }, 300);
+      
+      // Phase 3: Fireworks at intervals
+      const fireworkInterval = setInterval(() => {
+        createFirework();
+      }, 800);
+      
+      // Phase 4: Celebration messages
+      const messages = [
+        "YAY! 🎉", 
+        "I'M SO HAPPY! 💖", 
+        "YOU MADE MY DAY! 🌟", 
+        "BEST DAY EVER! ✨",
+        "I CAN'T WAIT! 🥰",
+        "THANK YOU! 💕"
+      ];
+      
+      let messageIndex = 0;
+      const messageInterval = setInterval(() => {
+        showMessage(messages[messageIndex]);
+        messageIndex = (messageIndex + 1) % messages.length;
+      }, 1500);
+      
+      // Stop celebration after 20 seconds
+      setTimeout(() => {
+        clearInterval(heartInterval);
+        clearInterval(fireworkInterval);
+        clearInterval(messageInterval);
+      }, 20000);
+    }
+
+    function createConfettiBurst(count) {
+      const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#ff4081', '#ff9800'];
+      
+      for (let i = 0; i < count; i++) {
+        const confetti = document.createElement('div');
+        confetti.style.position = 'fixed';
+        confetti.style.width = '10px';
+        confetti.style.height = '10px';
+        confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+        confetti.style.left = `${Math.random() * 100}%`;
+        confetti.style.top = `${Math.random() * 100}%`;
+        confetti.style.opacity = '0.8';
+        confetti.style.pointerEvents = 'none';
+        document.getElementById('celebration').appendChild(confetti);
+        
+        const animation = confetti.animate([
+          { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+          { transform: `translateY(${window.innerHeight}px) rotate(${360 * (Math.random() > 0.5 ? 1 : -1)}deg)`, opacity: 0 }
+        ], {
+          duration: 3000 + Math.random() * 2000,
+          easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)'
+        });
+        
+        animation.onfinish = () => confetti.remove();
+      }
+    }
+
+    function createHearts(count) {
+      const colors = ['#ff4081', '#e91e63', '#ad1457', '#f06292', '#f8bbd0'];
+      
+      for (let i = 0; i < count; i++) {
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.style.left = `${Math.random() * 100}%`;
+        heart.style.background = colors[Math.floor(Math.random() * colors.length)];
+        heart.style.animationDuration = `${5 + Math.random() * 5}s`;
+        document.getElementById('celebration').appendChild(heart);
+        
+        setTimeout(() => {
+          if (heart.parentNode) {
+            heart.parentNode.removeChild(heart);
+          }
+        }, 8000);
+      }
+    }
+
+    function createFirework() {
+      const x = Math.random() * window.innerWidth;
+      const y = Math.random() * window.innerHeight;
+      const colors = ['#ff0000', '#ffff00', '#00ff00', '#00ffff', '#ff00ff', '#ff9800'];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      
+      for (let i = 0; i < 50; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'firework';
+        particle.style.left = `${x}px`;
+        particle.style.top = `${y}px`;
+        particle.style.background = color;
+        particle.style.boxShadow = `0 0 10px 2px ${color}`;
+        particle.style.setProperty('--tx', `${(Math.random() - 0.5) * 200}px`);
+        particle.style.setProperty('--ty', `${(Math.random() - 0.5) * 200}px`);
+        document.getElementById('celebration').appendChild(particle);
+        
+        setTimeout(() => {
+          if (particle.parentNode) {
+            particle.parentNode.removeChild(particle);
+          }
+        }, 1500);
+      }
+    }
+
+    function showMessage(text) {
+      const message = document.createElement('div');
+      message.className = 'message';
+      message.textContent = text;
+      message.style.color = `hsl(${Math.random() * 360}, 100%, 70%)`;
+      document.body.appendChild(message);
+      
+      setTimeout(() => {
+        if (message.parentNode) {
+          message.parentNode.removeChild(message);
+        }
+      }, 3000);
+    }
+
+    // Check if Formspree ID is configured
+    document.addEventListener('DOMContentLoaded', function() {
+      if (FORMSPREE_ENDPOINT.includes('YOUR_FORMSPREE_ID_HERE')) {
+        console.warn('⚠️ Please update FORMSPREE_ENDPOINT with your actual Formspree ID');
+        showNotification('Please configure Formspree ID in the code');
+      }
+    });
+  </script>
+</body>
+</html>
